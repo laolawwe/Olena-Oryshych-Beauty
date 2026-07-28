@@ -374,35 +374,27 @@ section {
     padding: 0 20px 20px 20px;
     max-height: 200px;
 }
-/* Адаптация сайта для телефонов */
+/* Мобильная адаптация меню */
 @media screen and (max-width: 768px) {
-    header, .header-container, nav {
+    header {
+        display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
         text-align: center !important;
-    }
-    
-    header {
         padding: 15px 10px !important;
-        position: relative !important;
     }
 
-    /* Делаем логотип и меню друг под другом */
-    .logo, .nav-links {
-        margin-bottom: 10px;
-    }
-
-    /* Уменьшаем меню, чтобы оно красиво помещалось на экране */
     .nav-links {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 8px !important;
-        padding: 0;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        margin-top: 10px !important;
+        padding: 0 !important;
     }
 
     .nav-links a {
-        font-size: 13px !important;
-        padding: 5px 8px !important;
+        font-size: 12px !important;
+        padding: 4px 8px !important;
     }
 }
