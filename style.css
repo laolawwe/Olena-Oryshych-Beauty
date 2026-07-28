@@ -374,3 +374,35 @@ section {
     padding: 0 20px 20px 20px;
     max-height: 200px;
 }
+/* Адаптация сайта для телефонов */
+@media screen and (max-width: 768px) {
+    header, .header-container, nav {
+        flex-direction: column !important;
+        align-items: center !important;
+        text-align: center !important;
+    }
+    
+    header {
+        padding: 15px 10px !important;
+        position: relative !important;
+    }
+
+    /* Делаем логотип и меню друг под другом */
+    .logo, .nav-links {
+        margin-bottom: 10px;
+    }
+
+    /* Уменьшаем меню, чтобы оно красиво помещалось на экране */
+    .nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px !important;
+        padding: 0;
+    }
+
+    .nav-links a {
+        font-size: 13px !important;
+        padding: 5px 8px !important;
+    }
+}
