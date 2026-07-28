@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio | Olena Oryshych Beauty</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="header">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">Olena Oryshych Beauty</a>
+            <nav class="nav">
+                <a href="index.html#about">O mnie</a>
+                <a href="services.html">Usługi</a>
+                <a href="portfolio.html">Portfolio</a>
+                <a href="opinie.html">Opinie</a>
+                <a href="index.html#contact">Kontakt</a>
+                <a href="login.html" class="btn-master">Panel Mistrza</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="portfolio">
+        <div class="container">
+            <h1 class="section-title">MOJE PRACE</h1>
+
+            <div class="portfolio-filters">
+                <button class="filter-btn active" onclick="filterWorks('all', this)">Wszystkie</button>
+                <button class="filter-btn" onclick="filterWorks('manicure', this)">Manicure</button>
+                <button class="filter-btn" onclick="filterWorks('przedluzanie', this)">Przedłużanie</button>
+                <button class="filter-btn" onclick="filterWorks('pedicure', this)">Pedicure</button>
+            </div>
+
+            <div class="gallery" id="gallery"></div>
+        </div>
+    </section>
+
+    <script>
+        let allWorks = [];
+
+        async function loadWorks() {
+            try {
+                const response = await fetch('/api/works');
+                allWorks = await response.json();
+                renderWorks(allWorks);
+            } catch (error) {
+                console.error('Błąd podczas ładowania prac:', error);
+            }
+        }
+
+        function renderWorks(works) {
+            const gallery = document.getElementById('gallery');
+            if (!gallery) return;
+
+            gallery.innerHTML = '';
+
+            if (works.length === 0) {
+                gallery.innerHTML = '<p style="text-align: center; color: var(--text-muted); grid-column: 1/-1;">Brak prac w tej kategorii.</p>';
+                return;
+            }
+
+            works.forEach(work => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <img src="${work.imageUrl}" alt="${work.title}">
+                    <div class="card-info">
+                        <span class="card-title">${work.title}</span>
+                        <span class="card-price">${work.price}</span>
+                    </div>
+                `;
+                gallery.appendChild(card);
+            });
+        }
+
+        function filterWorks(category, btnElement) {
+            // Подсвечиваем активную кнопку
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btnElement.classList.add('active');
+
+            // Фильтруем список
+            if (category === 'all') {
+                renderWorks(allWorks);
+            } else {
+                const filtered = allWorks.filter(work => work.category === category);
+                renderWorks(filtered);
+            }
+        }
+
+        loadWorks();
+    </script>
+</body>
+</html>

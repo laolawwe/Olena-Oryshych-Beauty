@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Mistrza | Logowanie</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            background: #121212; 
+            color: #fff; 
+            margin: 0; 
+            font-family: var(--font-body);
+        }
+        .login-card { 
+            background: var(--card-bg); 
+            padding: 40px; 
+            border-radius: 12px; 
+            width: 320px; 
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5); 
+        }
+        .login-card h2 { 
+            text-align: center; 
+            margin-bottom: 25px; 
+            color: var(--accent-gold); 
+            font-family: var(--font-title);
+            font-size: 30px;
+            letter-spacing: 2px;
+        }
+        .login-card input { 
+            width: 100%; 
+            padding: 12px; 
+            margin-bottom: 15px; 
+            background: #121212; 
+            border: 1px solid #333; 
+            color: #fff; 
+            border-radius: 4px; 
+            box-sizing: border-box; 
+        }
+        .login-card button { 
+            width: 100%; 
+            margin-top: 10px;
+        }
+        .error { 
+            color: #ff4d4d; 
+            font-size: 13px; 
+            text-align: center; 
+            margin-top: 15px; 
+            display: none; 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <h2>PANEL MISTRZA</h2>
+        <form id="loginForm">
+            <input type="email" id="email" placeholder="E-mail" required>
+            <input type="password" id="password" placeholder="Hasło" required>
+            <button type="submit" class="btn-outline">ZALOGUJ SIĘ</button>
+            <div id="error" class="error"></div>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                localStorage.setItem('token', data.token);
+                window.location.href = 'admin.html';
+            } else {
+                const errDiv = document.getElementById('error');
+                errDiv.innerText = 'Nieprawidłowy e-mail lub hasło';
+                errDiv.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

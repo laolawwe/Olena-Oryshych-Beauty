@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Mistrza | Zarządzanie</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { background: #121212; color: #fff; }
+        .admin-card {
+            max-width: 600px;
+            margin: 40px auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; color: var(--accent-gold); font-size: 13px; }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            background: #121212;
+            border: 1px solid #333;
+            color: #fff;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        /* Стили для списка публикаций */
+        .works-list {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .work-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #121212;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .work-item img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+        .work-details {
+            flex: 1;
+            margin-left: 15px;
+        }
+        .work-title {
+            font-weight: bold;
+            font-size: 14px;
+            display: block;
+        }
+        .work-info {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .btn-delete {
+            background: transparent;
+            border: 1px solid #ff4d4d;
+            color: #ff4d4d;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: 0.3s;
+        }
+        .btn-delete:hover {
+            background: #ff4d4d;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="admin-card">
+            <h2 style="color: var(--accent-gold); text-align: center; font-family: var(--font-title); font-size: 30px; margin-top: 0;">DODAJ PRACĘ</h2>
+            
+            <form id="addWorkForm">
+                <div class="form-group">
+                    <label>Nazwa usługi / stylizacji</label>
+                    <input type="text" id="title" placeholder="np. Stylizacja Hybrydowa" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Cena</label>
+                    <input type="text" id="price" placeholder="np. 120 PLN" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Kategoria</label>
+                    <select id="category">
+                        <option value="manicure">Manicure</option>
+                        <option value="przedluzanie">Przedłużanie</option>
+                        <option value="pedicure">Pedicure</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Link do zdjęcia</label>
+                    <input type="text" id="imageUrl" placeholder="https://..." required>
+                </div>
+
+                <button type="submit" class="btn-outline" style="width: 100%; margin-top: 10px;">DODAJ DO PORTFOLIO</button>
+            </form>
+        </div>
+
+        <div class="admin-card">
+            <h2 style="color: var(--accent-gold); text-align: center; font-family: var(--font-title); font-size: 26px; margin-top: 0;">OPUBLIKOWANE PRACE</h2>
+            <div id="worksList" class="works-list">
+                <p style="text-align: center; color: var(--text-muted);">Ładowanie prac...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = 'login.html';
+
+        // Загрузка и отображение опубликованных работ
+        async function loadAdminWorks() {
+            try {
+                const res = await fetch('/api/works');
+                const works = await res.json();
+                const container = document.getElementById('worksList');
+
+                if (works.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; color: var(--text-muted);">Brak opublikowanych prac.</p>';
+                    return;
+                }
+
+                container.innerHTML = works.map(work => `
+                    <div class="work-item">
+                        <img src="${work.imageUrl}" alt="${work.title}">
+                        <div class="work-details">
+                            <span class="work-title">${work.title}</span>
+                            <span class="work-info">${work.price} | ${work.category}</span>
+                        </div>
+                        <button onclick="deleteWork('${work.id}')" class="btn-delete">USUŃ</button>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error('Błąd podczas ładowania prac:', e);
+            }
+        }
+
+        // Добавление новой работы
+        document.getElementById('addWorkForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const title = document.getElementById('title').value;
+            const price = document.getElementById('price').value;
+            const category = document.getElementById('category').value;
+            const imageUrl = document.getElementById('imageUrl').value;
+
+            const res = await fetch('/api/works', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ title, price, category, imageUrl })
+            });
+
+            if (res.ok) {
+                document.getElementById('addWorkForm').reset();
+                loadAdminWorks(); // Обновляем список
+            } else {
+                alert('Błąd podczas dodawania.');
+            }
+        });
+
+        // Удаление работы
+        async function deleteWork(id) {
+            if (!confirm('Czy na pewno chcesz usunąć tę pracę?')) return;
+
+            const res = await fetch(`/api/works/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (res.ok) {
+                loadAdminWorks(); // Обновляем список после удаления
+            } else {
+                alert('Błąd podczas usuwania.');
+            }
+        }
+
+        loadAdminWorks();
+    </script>
+</body>
+</html>

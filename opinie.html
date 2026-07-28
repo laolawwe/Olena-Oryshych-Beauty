@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opinie | Olena Oryshych Beauty</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="header">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">Olena Oryshych Beauty</a>
+            <nav class="nav">
+                <a href="index.html#about">O mnie</a>
+                <a href="services.html">Usługi</a>
+                <a href="portfolio.html">Portfolio</a>
+                <a href="opinie.html">Opinie</a>
+                <a href="index.html#contact">Kontakt</a>
+                <a href="login.html" class="btn-master">Panel Mistrza</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="reviews-section">
+        <div class="container">
+            <h1 class="section-title">OPINIE KLIENTEK</h1>
+
+            <div class="review-form">
+                <h3 style="color: var(--accent-gold); text-align: center; margin-top: 0; font-family: var(--font-title); font-size: 26px;">ZOSTAW OPINIĘ</h3>
+                <form id="addReviewForm">
+                    <div class="form-group">
+                        <label>Imię i Nazwisko</label>
+                        <input type="text" id="author" required placeholder="np. Anna Kowalska">
+                    </div>
+                    <div class="form-group">
+                        <label>Adres E-mail (do weryfikacji — 1 opinia na osobę)</label>
+                        <input type="email" id="email" required placeholder="np. anna@gmail.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Ocena</label>
+                        <select id="rating">
+                            <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+                            <option value="4">⭐⭐⭐⭐ (4/5)</option>
+                            <option value="3">⭐⭐⭐ (3/5)</option>
+                            <option value="2">⭐⭐ (2/5)</option>
+                            <option value="1">⭐ (1/5)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Komentarz</label>
+                        <textarea id="text" rows="4" required placeholder="Napisz swoją opinię..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-outline" style="width: 100%;">WYŚLIJ OPINIĘ</button>
+                    <div id="formError" style="color: #ff4d4d; font-size: 13px; margin-top: 10px; text-align: center; display: none;"></div>
+                </form>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid rgba(212, 175, 55, 0.2); margin: 50px 0;">
+
+            <h2 style="color: var(--accent-gold); text-align: center; font-family: var(--font-title); font-size: 32px; margin-bottom: 30px;">CO MÓWIĄ KLIENTKI</h2>
+            <div id="reviewsList" style="max-width: 650px; margin: 0 auto;">
+                <p style="text-align: center; color: var(--text-muted);">Ładowanie opinii...</p>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        async function loadReviews() {
+            try {
+                const res = await fetch('/api/reviews');
+                const reviews = await res.json();
+                const container = document.getElementById('reviewsList');
+
+                if (reviews.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; color: var(--text-muted);">Brak opinii. Bądź pierwszą osobą, która zostawi opinię!</p>';
+                    return;
+                }
+
+                container.innerHTML = '';
+
+                reviews.forEach(r => {
+                    const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+                    const initial = r.author ? r.author.charAt(0).toUpperCase() : 'A';
+                    
+                    const card = document.createElement('div');
+                    card.className = 'review-card';
+                    card.innerHTML = `
+                        <div class="review-user-info">
+                            <div class="review-avatar">${initial}</div>
+                            <div class="review-meta">
+                                <span class="review-author">${r.author}</span>
+                                <span class="review-date">${r.date || ''}</span>
+                            </div>
+                        </div>
+                        <div class="rating-stars">${stars}</div>
+                        <p class="review-text">${r.text}</p>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (e) {
+                console.error('Błąd podczas ładowania opinii:', e);
+            }
+        }
+
+        document.getElementById('addReviewForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errorDiv = document.getElementById('formError');
+            errorDiv.style.display = 'none';
+
+            const author = document.getElementById('author').value;
+            const email = document.getElementById('email').value;
+            const rating = parseInt(document.getElementById('rating').value);
+            const text = document.getElementById('text').value;
+
+            const res = await fetch('/api/reviews', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ author, email, rating, text })
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                document.getElementById('addReviewForm').reset();
+                loadReviews();
+                alert('Dziękujemy za opinię!');
+            } else {
+                errorDiv.innerText = data.message || 'Wystąpił błąd.';
+                errorDiv.style.display = 'block';
+            }
+        });
+
+        loadReviews();
+    </script>
+</body>
+</html>
